@@ -1,14 +1,34 @@
 # GitSdk.Core
 
-`GitSdk.Core` 是一个基于系统 Git CLI 的 .NET 类库，目标是提供一层轻量、可复用的 Git 执行内核。当前仓库仍处于早期阶段，已经具备通用命令执行模型，并包含一个最小的 `git --version` 示例命令。
+`GitSdk.Core` 是一个基于系统 Git CLI 的 .NET 类库，提供轻量、可复用的 Git 执行内核与高层命令封装。
 
 ## 当前能力
 
+### 底层执行内核
+
 - 通过 `GitCommandRequest` 描述 Git 子命令、参数、工作目录和超时
-- 通过 `IGitCommandExecutor` 异步执行命令
+- 通过 `IGitCommandExecutor` 异步执行命令，自动定位系统 Git
 - 通过 `GitCommandResult` / `GitCommandResult<TData>` 统一返回退出码、标准输出、标准错误和耗时
 - 通过 `IGitResultParser<TData>` 支持结构化解析
-- 提供 `GitVersionCommand` 作为最小高层命令示例
+
+### 高层命令（`IGitClient` / `GitClient`）
+
+| 命令 | 方法 |
+|------|------|
+| `git init` | `InitAsync(workingDirectory, arguments?)` |
+| `git status` | `StatusAsync(workingDirectory)` |
+| `git add` | `AddAsync(workingDirectory, pathspecs)` |
+| `git commit` | `CommitAsync(workingDirectory, message, arguments?)` |
+| `git branch` | `BranchAsync(workingDirectory, arguments?)` |
+| `git log` | `LogAsync(workingDirectory, arguments?)` |
+| `git checkout` | `CheckoutAsync(workingDirectory, target, arguments?)` |
+| `git --version` | `GitVersionCommand`（结构化解析示例） |
+
+### 基础设施
+
+- `GitExecutableLocator`：定位系统 Git，支持自定义路径解析与可用性探测
+- `GitProcessRunner`：进程生命周期管理，含超时控制与超时进程清理
+- 异常体系：`GitExecutableNotFoundException`、`GitCommandStartException`、`GitCommandTimeoutException`
 
 ## 快速开始
 
@@ -27,6 +47,8 @@ dotnet build git-sdk-core.csproj
 
 ### 最小示例
 
+#### 底层 API
+
 ```csharp
 using GitSdk.Core.Models;
 using GitSdk.Core.GitSdk.Core.Services;
@@ -39,40 +61,60 @@ var request = new GitCommandRequest(
 
 var result = await executor.ExecuteAsync(request);
 
-Console.WriteLine(result.CommandText);
+Console.WriteLine(result.Succeeded);   // true / false
 Console.WriteLine(result.StandardOutput);
-Console.WriteLine(result.StandardError);
-Console.WriteLine(result.Succeeded);
+Console.WriteLine(result.Duration);     // 执行耗时
 ```
 
-`GitVersionCommand` 当前也可作为结构化解析示例，但仓库还没有形成完整的高层命令 API 集合。
+#### 高层 API（推荐）
+
+```csharp
+using GitSdk.Core.GitSdk.Core.Services;
+
+var git = new GitClient();
+
+// 初始化仓库
+await git.InitAsync("/path/to/new-repo");
+
+// 查看状态
+var status = await git.StatusAsync("/path/to/repo");
+Console.WriteLine(status.StandardOutput);
+
+// 暂存并提交
+await git.AddAsync("/path/to/repo", new[] { "." });
+await git.CommitAsync("/path/to/repo", "feat: initial commit");
+
+// 查看分支
+await git.BranchAsync("/path/to/repo");
+
+// 查看日志
+await git.LogAsync("/path/to/repo", new[] { "--oneline", "-5" });
+
+// 切换分支
+await git.CheckoutAsync("/path/to/repo", "main");
+```
 
 ## 当前状态与限制
 
 - 强依赖系统已安装的 Git，不负责下载、分发或凭证交互
 - 当前没有独立测试项目；`dotnet test` 可执行，但仓库里暂无测试用例
-- 高层命令覆盖很少，当前只有 `git --version` 示例
 - 命名空间仍在整理中，部分实现类型目前位于 `GitSdk.Core.GitSdk.Core.*`
-- 以底层执行内核为主，暂不提供流式输出、自动重试或完整 Git 命令封装
+- 暂不提供流式输出、自动重试或完整 Git 命令封装
 
 ## 项目结构
 
 ```text
 GitSdk/
   Core/
-    Abstractions/
-    Commands/
-    Exceptions/
-    Infrastructure/
-    Models/
-    Services/
-doc/
-docs/
+    Abstractions/    # IGitClient, IGitCommandExecutor, IGitResultParser<T>
+    Commands/        # Git 子命令封装 (Init, Add, Commit, Status, Branch, Log, Checkout, Version)
+    Exceptions/      # GitExecutableNotFoundException, GitCommandStartException, GitCommandTimeoutException
+    Infrastructure/  # GitExecutableLocator, GitProcessRunner
+    Models/          # GitCommandRequest, GitCommandResult, GitCommandResult<T>
+    Services/        # GitClient, GitCommandExecutor
+doc/                 # 补充性中文记录
+docs/superpowers/    # 设计文档与实现计划
 ```
-
-- `GitSdk/Core`：核心源码
-- `docs/superpowers/`：设计文档与实现计划
-- `doc/`：补充性中文记录
 
 ## 开发与贡献
 
