@@ -1,7 +1,7 @@
 using GitSdk.Core.GitSdk.Core.Abstractions;
 using GitSdk.Core.Models;
 
-namespace GitSdk.Core.Commands;
+namespace GitSdk.Core.GitSdk.Core.Commands;
 
 public sealed class GitVersionCommand : IGitResultParser<GitVersionInfo>
 {
