@@ -13,7 +13,7 @@
         <PackageTags>git sdk cli agent avalonia</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
-        <PackageProjectUrl>https://github.com/yourname/GitSdk</PackageProjectUrl>
+        <PackageProjectUrl>https://github.com/wyl001/git-sdk-core</PackageProjectUrl>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
     </PropertyGroup>
 
