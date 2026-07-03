@@ -8,9 +8,22 @@ public class GitProcessRunner
 {
     private static string BuildArguments(GitCommandRequest request)
     {
-        return request.Arguments.Count == 0
-            ? request.Subcommand
-            : $"{request.Subcommand} {string.Join(" ", request.Arguments)}";
+        if (request.Arguments.Count == 0)
+            return request.Subcommand;
+
+        var quoted = request.Arguments.Select(QuoteArgument);
+        return $"{request.Subcommand} {string.Join(" ", quoted)}";
+    }
+
+    private static string QuoteArgument(string arg)
+    {
+        if (string.IsNullOrEmpty(arg))
+            return "\"\"";
+
+        if (!arg.Contains(' ') && !arg.Contains('"'))
+            return arg;
+
+        return $"\"{arg.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
     }
 
     public virtual async Task<GitProcessRunResult> RunAsync(
