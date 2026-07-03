@@ -9,12 +9,12 @@ public sealed class GitCommandExecutor : IGitCommandExecutor
     private readonly GitExecutableLocator _locator;
     private readonly GitProcessRunner _runner;
 
-    public GitCommandExecutor(
-        GitExecutableLocator? locator = null,
-        GitProcessRunner? runner = null)
+    public GitCommandExecutor() : this(new GitExecutableLocator(), new GitProcessRunner()) { }
+
+    public GitCommandExecutor(GitExecutableLocator locator, GitProcessRunner runner)
     {
-        _locator = locator ?? new GitExecutableLocator();
-        _runner = runner ?? new GitProcessRunner();
+        _locator = locator;
+        _runner = runner;
     }
 
     public async Task<GitCommandResult> ExecuteAsync(

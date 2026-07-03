@@ -8,12 +8,14 @@ public sealed class GitExecutableLocator
     private readonly Func<string?> _pathResolver;
     private readonly Func<string, bool> _availabilityProbe;
 
+    public GitExecutableLocator() : this(ResolveFromEnvironment, ProbeAvailability) { }
+
     public GitExecutableLocator(
-        Func<string?>? pathResolver = null,
-        Func<string, bool>? availabilityProbe = null)
+        Func<string?> pathResolver,
+        Func<string, bool> availabilityProbe)
     {
-        _pathResolver = pathResolver ?? ResolveFromEnvironment;
-        _availabilityProbe = availabilityProbe ?? ProbeAvailability;
+        _pathResolver = pathResolver;
+        _availabilityProbe = availabilityProbe;
     }
 
     public string Locate()

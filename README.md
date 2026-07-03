@@ -68,6 +68,8 @@ Console.WriteLine(result.Duration);     // 执行耗时
 
 #### 高层 API（推荐）
 
+**直接使用（零配置）**
+
 ```csharp
 using GitSdk.Core.GitSdk.Core.Services;
 
@@ -92,6 +94,38 @@ await git.LogAsync("/path/to/repo", new[] { "--oneline", "-5" });
 
 // 切换分支
 await git.CheckoutAsync("/path/to/repo", "main");
+```
+
+**依赖注入（ASP.NET Core / 泛型主机）**
+
+GitSdk.Core 不依赖任何 DI 容器包，但每个核心类都提供无参构造和接口注入构造，可由调用方自由注册：
+
+```csharp
+// Program.cs / Startup — 调用方自行注册，无需库引入 DI 包
+using GitSdk.Core.GitSdk.Core.Abstractions;
+using GitSdk.Core.GitSdk.Core.Infrastructure;
+using GitSdk.Core.GitSdk.Core.Services;
+
+builder.Services.AddSingleton<GitProcessRunner>();
+builder.Services.AddSingleton<GitExecutableLocator>();
+builder.Services.AddSingleton<IGitCommandExecutor, GitCommandExecutor>();
+builder.Services.AddSingleton<IGitClient, GitClient>();
+
+// 消费者中直接注入接口
+public class MyService
+{
+    private readonly IGitClient _git;
+
+    public MyService(IGitClient git) => _git = git;
+
+    public async Task DoWorkAsync()
+    {
+        await _git.StatusAsync("/path/to/repo");
+    }
+}
+
+// 需要替换某一层实现（如测试 / mock）时，只需调整注册：
+builder.Services.AddSingleton<IGitCommandExecutor, MockGitExecutor>();
 ```
 
 ## 当前状态与限制

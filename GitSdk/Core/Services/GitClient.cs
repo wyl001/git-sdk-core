@@ -8,9 +8,11 @@ public sealed class GitClient : IGitClient
 {
     private readonly IGitCommandExecutor _executor;
 
-    public GitClient(IGitCommandExecutor? executor = null)
+    public GitClient() : this(new GitCommandExecutor()) { }
+
+    public GitClient(IGitCommandExecutor executor)
     {
-        _executor = executor ?? new GitCommandExecutor();
+        _executor = executor;
     }
 
     public Task<GitCommandResult> StatusAsync(
