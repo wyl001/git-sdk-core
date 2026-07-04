@@ -22,6 +22,7 @@
 | `git branch` | `BranchAsync(workingDirectory, arguments?)` |
 | `git log` | `LogAsync(workingDirectory, arguments?)` |
 | `git checkout` | `CheckoutAsync(workingDirectory, target, arguments?)` |
+| `git push` | `PushAsync(workingDirectory, remote?, branch?, extraArguments?, timeout?)` |
 | `git --version` | `GitVersionCommand`（结构化解析示例） |
 
 ### 基础设施
@@ -94,6 +95,11 @@ await git.LogAsync("/path/to/repo", new[] { "--oneline", "-5" });
 
 // 切换分支
 await git.CheckoutAsync("/path/to/repo", "main");
+
+// 推送（默认 300s 超时，支持 --force 等额外参数）
+await git.PushAsync("/path/to/repo");
+await git.PushAsync("/path/to/repo", remote: "origin", branch: "main");
+await git.PushAsync("/path/to/repo", remote: "origin", branch: "main", extraArguments: new[] { "--force" });
 ```
 
 **依赖注入（ASP.NET Core / 泛型主机）**
@@ -141,7 +147,7 @@ builder.Services.AddSingleton<IGitCommandExecutor, MockGitExecutor>();
 GitSdk/
   Core/
     Abstractions/    # IGitClient, IGitCommandExecutor, IGitResultParser<T>
-    Commands/        # Git 子命令封装 (Init, Add, Commit, Status, Branch, Log, Checkout, Version)
+    Commands/        # Git 子命令封装 (Init, Add, Commit, Status, Branch, Log, Checkout, Push, Version)
     Exceptions/      # GitExecutableNotFoundException, GitCommandStartException, GitCommandTimeoutException
     Infrastructure/  # GitExecutableLocator, GitProcessRunner
     Models/          # GitCommandRequest, GitCommandResult, GitCommandResult<T>

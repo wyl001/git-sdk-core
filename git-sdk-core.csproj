@@ -7,7 +7,7 @@
         <Nullable>enable</Nullable>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <PackageId>GitSdk.Core</PackageId>
-        <Version>1.0.5</Version>
+        <Version>1.0.6</Version>
         <Authors>wddd</Authors>
         <Description>Cross-platform Git SDK for .NET based on native Git CLI.</Description>
         <PackageTags>git sdk cli agent avalonia</PackageTags>
