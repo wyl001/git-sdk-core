@@ -125,4 +125,25 @@ public sealed class GitClient : IGitClient
         var request = command.CreateRequest(workingDirectory, target, arguments);
         return _executor.ExecuteAsync(request, cancellationToken);
     }
+
+    public Task<GitCommandResult> PushAsync(
+        string workingDirectory,
+        string? remote = null,
+        string? branch = null,
+        IReadOnlyList<string>? extraArguments = null,
+        TimeSpan? timeout = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(workingDirectory))
+            throw new ArgumentException(
+                "Working directory is required.", nameof(workingDirectory));
+
+        if (remote is null && branch is not null)
+            throw new ArgumentException(
+                "Remote is required when branch is specified.", nameof(branch));
+
+        var command = new GitPushCommand();
+        var request = command.CreateRequest(workingDirectory, remote, branch, extraArguments, timeout);
+        return _executor.ExecuteAsync(request, cancellationToken);
+    }
 }

@@ -39,4 +39,12 @@ public interface IGitClient
         string target,
         IReadOnlyList<string>? arguments = null,
         CancellationToken cancellationToken = default);
+
+    Task<GitCommandResult> PushAsync(
+        string workingDirectory,
+        string? remote = null,
+        string? branch = null,
+        IReadOnlyList<string>? extraArguments = null,
+        TimeSpan? timeout = null,
+        CancellationToken cancellationToken = default);
 }
